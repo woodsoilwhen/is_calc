@@ -6,6 +6,8 @@ import { useServiceWorkerUpdate } from '../hooks/useServiceWorkerUpdate';
 const NAV_ITEMS = [
   { key: PAGES.power, icon: 'fa fa-home', label: '功率电阻计算' },
   { key: PAGES.current, icon: 'fa fa-sitemap', label: '电流线径计算' },
+  { key: PAGES.steps, icon: 'fa fa-th', label: 'Int转Steps' },
+  { key: PAGES.bitAddress, icon: 'fa fa-location-arrow', label: '位号转地址' },
 ];
 
 export default function Navbar({ page, onNavigate }) {
@@ -91,7 +93,7 @@ export default function Navbar({ page, onNavigate }) {
           <img src="images/curta.png" alt="" />
           <div>
             <strong>电气计算器</strong>
-            <small>电流 · 线径 · 功率</small>
+            <small>电流 · 线径 · 功率 · 工具</small>
           </div>
         </div>
 

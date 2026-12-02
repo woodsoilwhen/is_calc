@@ -1,9 +1,9 @@
 {
   "name": "is-calc",
   "private": true,
-  "version": "2.2.0",
+  "version": "2.3.0",
   "type": "module",
-  "description": "电气计算器：电流线径计算 / 功率电阻计算（Vite + React）",
+  "description": "电气计算器：电流线径计算 / 功率电阻计算 / Int转Steps / 位号转地址（Vite + React）",
   "scripts": {
     "dev": "vite",
     "build": "vite build",

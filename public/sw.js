@@ -1,5 +1,5 @@
 // 缓存名：无需随版本手动修改；activate 时会自动清理不再被引用的旧版构建产物
-const cacheName = 'is_calc_v2.2.0';
+const cacheName = 'is_calc_v2.3.0';
 // 入口页候选：同一内容的两种 URL 形态，只缓存第一个成功获取的，避免重复存储
 const ENTRY_URLS = ['./', './index.html'];
 

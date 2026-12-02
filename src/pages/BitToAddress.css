@@ -1,0 +1,236 @@
+/* 位号转地址 页：位号 → 「字节号.位号」地址（相邻两个字节的地址互换） */
+
+.bit-addr-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.bit-addr-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.bit-addr-field-label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.bit-addr-input {
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background-color: var(--surface);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.bit-addr-input:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+.bit-addr-input::placeholder {
+  font-family: var(--font-sans);
+  color: var(--text-muted);
+}
+
+/* ---- 结果卡片 ---- */
+.bit-addr-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 14px 16px;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.bit-addr-card-title {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+/* 地址大字 + 复制按钮：地址可任意长（字节号无上限），超宽时换行不撑破卡片 */
+.bit-addr-result {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+}
+
+.bit-addr-value {
+  font-family: var(--font-mono);
+  font-size: 1.875rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--primary-strong);
+  word-break: normal;
+  overflow-wrap: anywhere;
+}
+
+.bit-addr-copy {
+  padding: 2px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background-color: var(--surface-soft);
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  line-height: 1.6;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+}
+
+@media (hover: hover) {
+  .bit-addr-copy:hover {
+    border-color: var(--primary-border);
+    color: var(--primary-strong);
+  }
+}
+
+.bit-addr-copy:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+}
+
+.bit-addr-copy.done {
+  border-color: rgba(21, 128, 61, 0.28);
+  background-color: var(--success-soft);
+  color: var(--success);
+}
+
+.bit-addr-hint {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+/* ---- 换算明细 ---- */
+.bit-addr-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 10px 16px;
+}
+
+.bit-addr-summary-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.bit-addr-summary-label {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.bit-addr-summary-value {
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  color: var(--text);
+  word-break: normal;
+  overflow-wrap: anywhere;
+}
+
+/* ---- 所在字节对：两行，当前位所在的那一字节高亮 ---- */
+.bit-addr-pair {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.bit-addr-pair-title {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.bit-addr-pair-row {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background-color: var(--surface-soft);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  /* 位号无上限：超长数字允许在任意处断行，避免撑破窄屏 */
+  overflow-wrap: anywhere;
+}
+
+/* flex 子项默认 min-width: auto 会被长数字撑开，显式放开收缩 */
+.bit-addr-pair-row > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.bit-addr-pair-row.active {
+  border-color: var(--primary-border);
+  background-color: var(--primary-soft);
+  color: var(--primary-strong);
+  font-weight: 600;
+}
+
+.bit-addr-pair-arrow {
+  color: var(--text-muted);
+}
+
+.bit-addr-pair-range {
+  margin-left: auto;
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.bit-addr-footnote {
+  margin: 0;
+  font-size: 0.75rem;
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+
+/* ---- 空态与错误 ---- */
+.bit-addr-empty {
+  padding: 32px 0;
+  font-size: 0.875rem;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.bit-addr-error {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border: 1px solid rgba(214, 69, 80, 0.28);
+  border-radius: var(--radius-sm);
+  background-color: var(--danger-soft);
+  color: var(--danger);
+  font-size: 0.8125rem;
+}
+
+/* 窄屏：地址字号略收，字节对的范围不再右对齐（避免一行挤三段） */
+@media (max-width: 560px) {
+  .bit-addr-value {
+    font-size: 1.625rem;
+  }
+
+  .bit-addr-pair-range {
+    margin-left: 0;
+  }
+}

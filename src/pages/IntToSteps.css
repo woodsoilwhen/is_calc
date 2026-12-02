@@ -1,0 +1,302 @@
+/* Int转Steps 页：十进制整数 → 二进制位图（位宽 8/16/32、大小端切换） */
+
+.steps-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.steps-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.steps-field-label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.steps-input {
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background-color: var(--surface);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.steps-input:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+.steps-input::placeholder {
+  font-family: var(--font-sans);
+  color: var(--text-muted);
+}
+
+/* ---- 位宽 / 字节序选项 ---- */
+.steps-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+}
+
+.steps-option-group {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.steps-option-group-label {
+  margin-right: 2px;
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+}
+
+.steps-option {
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background-color: var(--surface-soft);
+  color: var(--text-secondary);
+  font-size: 0.8125rem;
+  cursor: pointer;
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+}
+
+.steps-option.active {
+  border-color: var(--primary-border);
+  background-color: var(--primary-soft);
+  color: var(--primary-strong);
+  font-weight: 600;
+}
+
+@media (hover: hover) {
+  .steps-option:hover:not(.active) {
+    border-color: #c7ccd5;
+    background-color: #eef0f4;
+  }
+}
+
+.steps-option:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* ---- 结果卡片 ---- */
+.steps-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 14px 16px;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.steps-card-title {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.steps-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 10px 16px;
+}
+
+.steps-summary-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.steps-summary-label {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.steps-summary-value {
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  color: var(--text);
+  word-break: normal;
+  overflow-wrap: anywhere;
+}
+
+.steps-complement-note {
+  padding: 6px 10px;
+  border-radius: 6px;
+  background-color: var(--warning-soft);
+  color: var(--warning);
+  font-size: 0.75rem;
+}
+
+/* ---- 为 1 的位 ---- */
+.steps-bit-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.steps-bit-tag {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 2px; /* 权重用全角括号紧随位号，不留额外间距 */
+  padding: 6px 12px;
+  border: 1px solid var(--primary-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--primary-soft);
+}
+
+.steps-bit-tag-index {
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--primary-strong);
+}
+
+.steps-bit-tag-weight {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.steps-bit-count {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+/* ---- 位图 ---- */
+.steps-bytes {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.steps-byte {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.steps-byte-label {
+  flex-shrink: 0;
+  width: 140px;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.steps-bit-row {
+  display: flex;
+  gap: 4px;
+}
+
+.steps-bit {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  width: 30px;
+  padding: 3px 0;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background-color: var(--surface-soft);
+}
+
+.steps-bit-index {
+  font-size: 9px;
+  line-height: 1.1;
+  color: var(--text-muted);
+}
+
+.steps-bit-value {
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--text-disabled);
+}
+
+/* 该位为 1：整格高亮（品牌色底 + 白字） */
+.steps-bit.active {
+  border-color: var(--primary-strong);
+  background-color: var(--primary);
+}
+
+.steps-bit.active .steps-bit-index {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.steps-bit.active .steps-bit-value {
+  color: #fff;
+}
+
+.steps-byte-hex {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.steps-footnote {
+  margin: 0;
+  font-size: 0.75rem;
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+
+/* ---- 空态与错误 ---- */
+.steps-empty {
+  padding: 32px 0;
+  font-size: 0.875rem;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.steps-error {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border: 1px solid rgba(214, 69, 80, 0.28);
+  border-radius: var(--radius-sm);
+  background-color: var(--danger-soft);
+  color: var(--danger);
+  font-size: 0.8125rem;
+}
+
+/* 窄屏：字节名换行到方格上方，格子略收窄，保证一行 8 位不被挤出屏幕 */
+@media (max-width: 560px) {
+  .steps-byte {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+
+  .steps-byte-label {
+    width: auto;
+  }
+
+  .steps-bit-row {
+    gap: 3px;
+  }
+
+  .steps-bit {
+    width: 26px;
+  }
+}
