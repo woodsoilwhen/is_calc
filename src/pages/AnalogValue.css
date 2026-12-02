@@ -1,0 +1,398 @@
+/* 模拟量换算 页：AI/AO 通道数值 → 实际电压/电流（含过冲、溢出提示） */
+
+.analog-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.analog-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.analog-field-label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+/* ---- 换算方向（分段按钮） ---- */
+.analog-direction {
+  display: inline-flex;
+  align-self: flex-start;
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background-color: var(--surface-soft);
+}
+
+.analog-direction button {
+  min-height: 30px;
+  padding: 0 12px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.8125rem;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.analog-direction button.active {
+  background-color: var(--primary);
+  color: #fff;
+  font-weight: 600;
+}
+
+@media (hover: hover) {
+  .analog-direction button:hover:not(.active) {
+    color: var(--text);
+  }
+}
+
+.analog-direction button:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.analog-input {
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background-color: var(--surface);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.analog-input:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+.analog-input::placeholder {
+  font-family: var(--font-sans);
+  color: var(--text-muted);
+}
+
+/* ---- 电压 / 电流档位 ---- */
+.analog-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+}
+
+.analog-option-group {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.analog-option-group-label {
+  margin-right: 2px;
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+}
+
+.analog-option {
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background-color: var(--surface-soft);
+  color: var(--text-secondary);
+  font-size: 0.8125rem;
+  cursor: pointer;
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+}
+
+.analog-option.active {
+  border-color: var(--primary-border);
+  background-color: var(--primary-soft);
+  color: var(--primary-strong);
+  font-weight: 600;
+}
+
+@media (hover: hover) {
+  .analog-option:hover:not(.active) {
+    border-color: #c7ccd5;
+    background-color: #eef0f4;
+  }
+}
+
+.analog-option:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* ---- 过冲 / 溢出提示条 ---- */
+.analog-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 10px 12px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  font-size: 0.8125rem;
+  line-height: 1.55;
+}
+
+.analog-banner i {
+  margin-top: 2px;
+  font-size: 14px;
+}
+
+.analog-banner strong {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 0.8125rem;
+}
+
+.analog-banner.warn {
+  border-color: rgba(180, 83, 9, 0.28);
+  background-color: var(--warning-soft);
+  color: var(--warning);
+}
+
+.analog-banner.danger {
+  border-color: rgba(214, 69, 80, 0.28);
+  background-color: var(--danger-soft);
+  color: var(--danger);
+}
+
+/* ---- 结果卡片 ---- */
+.analog-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 14px 16px;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.analog-card-title {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.analog-result {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+}
+
+.analog-value {
+  font-family: var(--font-mono);
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--text);
+  word-break: normal;
+  overflow-wrap: anywhere;
+}
+
+.analog-status {
+  padding: 2px 10px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+
+.analog-status.ok {
+  border-color: var(--primary-border);
+  background-color: var(--primary-soft);
+  color: var(--primary-strong);
+}
+
+.analog-status.warn {
+  border-color: rgba(180, 83, 9, 0.28);
+  background-color: var(--warning-soft);
+  color: var(--warning);
+}
+
+.analog-status.danger {
+  border-color: rgba(214, 69, 80, 0.28);
+  background-color: var(--danger-soft);
+  color: var(--danger);
+}
+
+.analog-hint {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+/* ---- 换算明细 ---- */
+.analog-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 10px 16px;
+}
+
+.analog-summary-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.analog-summary-label {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.analog-summary-value {
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  color: var(--text);
+  word-break: normal;
+  overflow-wrap: anywhere;
+}
+
+/* ---- 区间参考 ---- */
+.analog-regions {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.analog-regions-title {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.analog-region-row {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  padding: 6px 10px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  color: var(--text-secondary);
+  font-size: 0.8125rem;
+}
+
+.analog-region-range {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+.analog-region-row.active {
+  border-color: var(--primary-border);
+  background-color: var(--primary-soft);
+  color: var(--primary-strong);
+  font-weight: 600;
+}
+
+.analog-region-row.active .analog-region-range {
+  color: var(--primary-strong);
+}
+
+.analog-region-row.active.warn {
+  border-color: rgba(180, 83, 9, 0.28);
+  background-color: var(--warning-soft);
+  color: var(--warning);
+}
+
+.analog-region-row.active.warn .analog-region-range {
+  color: var(--warning);
+}
+
+.analog-region-row.active.danger {
+  border-color: rgba(214, 69, 80, 0.28);
+  background-color: var(--danger-soft);
+  color: var(--danger);
+}
+
+.analog-region-row.active.danger .analog-region-range {
+  color: var(--danger);
+}
+
+.analog-region-current {
+  margin-left: 6px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background-color: rgba(255, 255, 255, 0.75);
+  font-size: 0.6875rem;
+  font-weight: 400;
+  line-height: 1.6;
+}
+
+.analog-footnote {
+  margin: 0;
+  font-size: 0.75rem;
+  line-height: 1.7;
+  color: var(--text-muted);
+}
+
+.analog-footnote a {
+  color: var(--primary-strong);
+  text-decoration: none;
+}
+
+.analog-footnote a:hover {
+  text-decoration: underline;
+}
+
+/* ---- 空态与错误 ---- */
+.analog-empty {
+  padding: 32px 0;
+  font-size: 0.875rem;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.analog-error {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border: 1px solid rgba(214, 69, 80, 0.28);
+  border-radius: var(--radius-sm);
+  background-color: var(--danger-soft);
+  color: var(--danger);
+  font-size: 0.8125rem;
+}
+
+/* 窄屏：结果数值略收，明细两列排布，区间范围不再右对齐 */
+@media (max-width: 560px) {
+  .analog-value {
+    font-size: 1.625rem;
+  }
+
+  .analog-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .analog-region-range {
+    margin-left: 0;
+  }
+
+  .analog-direction button {
+    padding: 0 10px;
+    font-size: 0.75rem;
+  }
+}

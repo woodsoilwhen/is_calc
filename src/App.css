@@ -153,6 +153,7 @@ button {
   background: transparent;
   color: var(--nav-text);
   font-size: 0.9rem;
+  white-space: nowrap;
   cursor: pointer;
   transition: background-color 0.2s, color 0.2s;
 }
@@ -173,6 +174,7 @@ button {
 
 .navbar .install-btn {
   display: none;
+  white-space: nowrap;
 }
 
 /* 新版本更新提示条 */
@@ -209,7 +211,8 @@ button {
   }
 }
 
-@media (min-width: 900px) {
+/* 桌面端：5 个页签 + 安装按钮约需 966px，低于此宽度改用抽屉，避免标签折行 */
+@media (min-width: 1024px) {
   .hamburger {
     display: none;
   }
@@ -378,7 +381,7 @@ button {
   margin-top: auto;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1024px) {
   .drawer,
   .drawer-backdrop {
     display: none;

@@ -8,6 +8,7 @@ const NAV_ITEMS = [
   { key: PAGES.current, icon: 'fa fa-sitemap', label: '电流线径计算' },
   { key: PAGES.steps, icon: 'fa fa-th', label: 'Int转Steps' },
   { key: PAGES.bitAddress, icon: 'fa fa-location-arrow', label: '位号转地址' },
+  { key: PAGES.analog, icon: 'fa fa-tachometer', label: '模拟量换算' },
 ];
 
 export default function Navbar({ page, onNavigate }) {

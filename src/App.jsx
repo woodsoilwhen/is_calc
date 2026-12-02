@@ -4,6 +4,7 @@ import CurrentCalc from './pages/CurrentCalc';
 import PowerResistorCalc from './pages/PowerResistorCalc';
 import IntToSteps from './pages/IntToSteps';
 import BitToAddress from './pages/BitToAddress';
+import AnalogValue from './pages/AnalogValue';
 import { PAGES } from './constants';
 
 const STORAGE_KEY = 'page';
@@ -13,6 +14,7 @@ const PAGE_VIEWS = {
   [PAGES.power]: { title: '功率电阻计算 · 电气计算器', Component: PowerResistorCalc },
   [PAGES.steps]: { title: 'Int转Steps · 电气计算器', Component: IntToSteps },
   [PAGES.bitAddress]: { title: '位号转地址 · 电气计算器', Component: BitToAddress },
+  [PAGES.analog]: { title: '模拟量换算 · 电气计算器', Component: AnalogValue },
   [PAGES.current]: { title: '电流线径计算 · 电气计算器', Component: CurrentCalc },
 };
 
