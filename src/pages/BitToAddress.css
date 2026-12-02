@@ -23,6 +23,47 @@
   color: var(--text-secondary);
 }
 
+/* ---- 换算方向（分段按钮） ---- */
+.bit-addr-direction {
+  display: inline-flex;
+  align-self: flex-start;
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background-color: var(--surface-soft);
+}
+
+.bit-addr-direction button {
+  min-height: 30px;
+  padding: 0 12px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.8125rem;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.bit-addr-direction button.active {
+  background-color: var(--primary);
+  color: #fff;
+  font-weight: 600;
+}
+
+@media (hover: hover) {
+  .bit-addr-direction button:hover:not(.active) {
+    color: var(--text);
+  }
+}
+
+.bit-addr-direction button:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
 .bit-addr-input {
   height: 44px;
   padding: 0 12px;
@@ -232,5 +273,10 @@
 
   .bit-addr-pair-range {
     margin-left: 0;
+  }
+
+  .bit-addr-direction button {
+    padding: 0 10px;
+    font-size: 0.75rem;
   }
 }

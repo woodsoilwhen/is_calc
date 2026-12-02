@@ -39,6 +39,12 @@ export const VOLTAGE_CHANNELS = ANALOG_CHANNELS.filter((item) => item.kind === '
 /** 电流档位 */
 export const CURRENT_CHANNELS = ANALOG_CHANNELS.filter((item) => item.kind === 'current');
 
+/** 通道数值输入进制：十进制 / 十六进制 */
+export const INPUT_BASES = [
+  { value: 'dec', label: '十进制' },
+  { value: 'hex', label: '十六进制' },
+];
+
 /** 区间状态与展示文案 */
 const STATUS_META = {
   rated: { label: '额定范围', tone: 'ok' },
@@ -50,6 +56,9 @@ const STATUS_META = {
 
 /** 十进制整数（允许前导正负号） */
 const DECIMAL_INTEGER = /^[+-]?\d+$/;
+
+/** 十六进制输入：1~4 位，可带 0x 前缀（大小写均可） */
+const HEX_VALUE = /^(?:0x|0X)?([0-9a-fA-F]{1,4})$/;
 
 /** 数值的十六进制表示（16 位补码，如 -1 → 0xFFFF） */
 export function formatHex(raw) {
@@ -125,10 +134,28 @@ export function convertAnalog(raw, channel) {
   };
 }
 
-/** 解析输入的通道数值（只接受整数，且须在模块可表示的范围内） */
-export function parseRawValue(text) {
+/**
+ * 解析输入的通道数值（须在模块可表示的范围内）。
+ * 十进制只接受整数；十六进制按 16 位补码解释（0x8000 ~ 0xFFFF 为负数），
+ * 与页面展示的十六进制保持一致。
+ * @param {string} text 输入文本
+ * @param {'dec'|'hex'} base 输入进制
+ */
+export function parseRawValue(text, base = 'dec') {
   const trimmed = text.trim();
   if (!trimmed) return { type: 'empty' };
+  if (base === 'hex') {
+    const matched = HEX_VALUE.exec(trimmed);
+    if (!matched) {
+      return {
+        type: 'error',
+        message: '请输入 16 位十六进制数（1~4 位，可带 0x 前缀，如 6C00、0x8000）',
+      };
+    }
+    const unsigned = parseInt(matched[1], 16);
+    const raw = unsigned > 0x7fff ? unsigned - 0x10000 : unsigned;
+    return { type: 'success', raw, hex: formatHex(raw) };
+  }
   if (!DECIMAL_INTEGER.test(trimmed)) {
     return { type: 'error', message: '请输入整数数值（如 0、13824、27648、-27648）' };
   }
@@ -209,9 +236,10 @@ export function formatPhysical(channel, value) {
   return `${(value * 1e6).toFixed(1)} nA`;
 }
 
-/** 满量程百分比（数值 ÷ 27648 × 100%） */
+/** 满量程百分比（数值 ÷ 27648 × 100%；避免出现「-0.0%」） */
 export function formatPercent(percent) {
-  return `${percent.toFixed(1)}%`;
+  const value = Math.abs(percent) < 0.05 ? 0 : percent;
+  return `${value.toFixed(1)}%`;
 }
 
 /** 正向换算公式说明（数值 → 实际值） */

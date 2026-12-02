@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import {
   ANALOG_CHANNELS,
   CURRENT_CHANNELS,
+  INPUT_BASES,
   VOLTAGE_CHANNELS,
   convertAnalog,
   describeChannel,
@@ -34,14 +35,15 @@ export default function AnalogValue() {
   const [text, setText] = useState('');
   const [channelValue, setChannelValue] = useState(ANALOG_CHANNELS[0].value);
   const [direction, setDirection] = useState(DIRECTIONS[0].value);
+  const [inputBase, setInputBase] = useState(INPUT_BASES[0].value);
 
   const isForward = direction === 'toPhysical';
   const channel =
     ANALOG_CHANNELS.find((item) => item.value === channelValue) ?? ANALOG_CHANNELS[0];
 
   const parsed = useMemo(
-    () => (isForward ? parseRawValue(text) : parsePhysical(text)),
-    [isForward, text],
+    () => (isForward ? parseRawValue(text, inputBase) : parsePhysical(text)),
+    [isForward, text, inputBase],
   );
 
   const result = useMemo(() => {
@@ -53,24 +55,33 @@ export default function AnalogValue() {
   const switchDirection = (next) => {
     if (next === direction) return;
     if (result?.type === 'success') {
-      setText(next === 'toRaw' ? String(Number(result.value.toFixed(6))) : String(result.raw));
+      setText(
+        next === 'toRaw'
+          ? String(Number(result.value.toFixed(6)))
+          : inputBase === 'hex'
+            ? result.hex
+            : String(result.raw),
+      );
     } else {
       setText('');
     }
     setDirection(next);
   };
 
-  /** 反向换算的取整说明 */
-  const quantizeHint = (item) => {
-    const actual = formatPhysical(channel, item.value);
-    if (Math.abs(item.residual) < 1e-12) {
-      return `按四舍五入取整；该数值对应实际值 ${actual}`;
+  /** 切换输入进制时按当前结果换算回填，便于十进制/十六进制对照 */
+  const switchBase = (next) => {
+    if (next === inputBase) return;
+    if (isForward && parsed.type === 'success') {
+      setText(next === 'hex' ? parsed.hex : String(parsed.raw));
+    } else {
+      setText('');
     }
-    return `按四舍五入取整；该数值对应实际值 ${actual}（量化误差 ${formatPhysical(
-      channel,
-      item.residual,
-    )}）`;
+    setInputBase(next);
   };
+
+  /** 反向换算的取整说明 */
+  const quantizeHint = (item) =>
+    `按四舍五入取整；该数值对应实际值 ${formatPhysical(channel, item.value)}`;
 
   const renderOption = (item) => (
     <button
@@ -87,7 +98,9 @@ export default function AnalogValue() {
   const unitName = channel.kind === 'voltage' ? '电压' : '电流';
   const inputLabel = isForward ? '通道数值' : `实际值（${channel.unit}）`;
   const placeholder = isForward
-    ? '输入整数，如 0、13824、27648、32767'
+    ? inputBase === 'hex'
+      ? '输入 16 位十六进制数，如 6C00、0xFFFF'
+      : '输入整数，如 0、13824、27648、32767'
     : `输入${unitName}，如 ${
         channel.kind === 'voltage' ? '0、5、10、11.7' : channel.offset === 4 ? '4、12、20、22' : '0、10、20、23'
       }`;
@@ -125,8 +138,27 @@ export default function AnalogValue() {
           ))}
         </div>
 
-        <label className="analog-field" htmlFor="analog-input">
-          <span className="analog-field-label">{inputLabel}</span>
+        <div className="analog-field">
+          <div className="analog-field-head">
+            <label className="analog-field-label" htmlFor="analog-input">
+              {inputLabel}
+            </label>
+            {isForward && (
+              <div className="analog-base" role="group" aria-label="通道数值进制">
+                {INPUT_BASES.map((item) => (
+                  <button
+                    key={item.value}
+                    type="button"
+                    className={item.value === inputBase ? 'active' : ''}
+                    aria-pressed={item.value === inputBase}
+                    onClick={() => switchBase(item.value)}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
           <input
             id="analog-input"
             className="analog-input"
@@ -137,7 +169,7 @@ export default function AnalogValue() {
             value={text}
             onChange={(e) => setText(e.target.value)}
           />
-        </label>
+        </div>
 
         <div className="analog-options">
           <div className="analog-option-group" role="group" aria-label="电压档位">
@@ -189,6 +221,7 @@ export default function AnalogValue() {
               <span className="analog-value">
                 {isForward ? formatPhysical(channel, result.value) : result.raw}
               </span>
+              {!isForward && <span className="analog-value-hex">{result.hex}</span>}
               <span className={`analog-status ${result.status.tone}`}>{result.status.label}</span>
             </div>
             <div className="analog-hint">
@@ -231,8 +264,10 @@ export default function AnalogValue() {
                     <span className="analog-summary-value">{result.rawExact.toFixed(2)}</span>
                   </div>
                   <div className="analog-summary-item">
-                    <span className="analog-summary-label">十六进制</span>
-                    <span className="analog-summary-value">{result.hex}</span>
+                    <span className="analog-summary-label">量化误差</span>
+                    <span className="analog-summary-value">
+                      {formatPhysical(channel, result.residual)}
+                    </span>
                   </div>
                   <div className="analog-summary-item">
                     <span className="analog-summary-label">满量程百分比</span>

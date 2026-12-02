@@ -8,7 +8,9 @@
  *   - 地址里的字节号**不是**字节序号本身，而是相邻两个字节互换后的编号：
  *     字节序号 0 ↔ 1、2 ↔ 3、4 ↔ 5……即 字节号 = 字节序号 XOR 1，
  *     因此 位号 0 → 1.0、位号 8 → 0.0、位号 16 → 3.0、位号 24 → 2.0；
- *   - 字节号没有上限：位号用 BigInt 解析与换算，任意大的位号都能精确换算。
+ *   - 字节号没有上限：位号用 BigInt 解析与换算，任意大的位号都能精确换算；
+ *   - 反向：地址「字节号.位号」→ 位号 =（字节号 XOR 1）× 8 + 地址位号，
+ *     其中地址位号必须为 0~7。
  */
 
 /** 每个字节的位数（位号 0~7） */
@@ -69,4 +71,37 @@ export function bytePair(byteIndex) {
     startBit: index * BigInt(BITS_PER_BYTE),
     endBit: index * BigInt(BITS_PER_BYTE) + BigInt(BITS_PER_BYTE - 1),
   }));
+}
+
+/** 地址文本：字节号.位号（点号两侧允许空白） */
+const ADDRESS_TEXT = /^(\d+)\s*\.\s*(\d+)$/;
+
+/**
+ * 地址 → 位号：地址中的字节号是相邻字节互换后的编号，
+ * 因此 字节序号 = 地址字节号 XOR 1，位号 = 字节序号 × 8 + 地址位号。
+ */
+export function bitFromAddress(addressByte, bitInByte) {
+  const byteIndex = addressByte ^ 1n;
+  const bitIndex = byteIndex * BigInt(BITS_PER_BYTE) + BigInt(bitInByte);
+  return { inputAddress: `${addressByte}.${bitInByte}`, ...convertBitAddress(bitIndex) };
+}
+
+/**
+ * 解析地址文本为位号（空输入、格式错误、地址位号越界分别返回空态与提示）。
+ * @param {string} text 地址文本，如 1.0、0.7、3.0
+ * @returns {{type: 'empty'} | {type: 'error', message: string} |
+ *   ({type: 'success', input: string} & ReturnType<typeof bitFromAddress>)}
+ */
+export function parseAddress(text) {
+  const trimmed = text.trim();
+  if (!trimmed) return { type: 'empty' };
+  const match = ADDRESS_TEXT.exec(trimmed);
+  if (!match) {
+    return { type: 'error', message: '请输入地址（格式：字节号.位号，如 1.0、0.7、3.0）' };
+  }
+  const bitInByte = Number(match[2]);
+  if (!Number.isSafeInteger(bitInByte) || bitInByte > 7) {
+    return { type: 'error', message: '地址点号后的位号须为 0~7' };
+  }
+  return { type: 'success', input: trimmed, ...bitFromAddress(BigInt(match[1]), bitInByte) };
 }

@@ -23,6 +23,53 @@
   color: var(--text-secondary);
 }
 
+.analog-field-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* ---- 通道数值输入进制 ---- */
+.analog-base {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background-color: var(--surface-soft);
+}
+
+.analog-base button {
+  min-height: 26px;
+  padding: 0 10px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.analog-base button.active {
+  background-color: var(--primary);
+  color: #fff;
+  font-weight: 600;
+}
+
+@media (hover: hover) {
+  .analog-base button:hover:not(.active) {
+    color: var(--text);
+  }
+}
+
+.analog-base button:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+}
+
 /* ---- 换算方向（分段按钮） ---- */
 .analog-direction {
   display: inline-flex;
@@ -210,6 +257,20 @@
   overflow-wrap: anywhere;
 }
 
+/* 反向结果：十进制大字旁的十六进制标签 */
+.analog-value-hex {
+  padding: 2px 8px;
+  border: 1px solid var(--primary-border);
+  border-radius: 6px;
+  background-color: var(--primary-soft);
+  color: var(--primary-strong);
+  font-family: var(--font-mono);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
 .analog-status {
   padding: 2px 10px;
   border: 1px solid transparent;
@@ -394,5 +455,9 @@
   .analog-direction button {
     padding: 0 10px;
     font-size: 0.75rem;
+  }
+
+  .analog-value-hex {
+    font-size: 0.8125rem;
   }
 }
